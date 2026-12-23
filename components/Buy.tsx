@@ -5,7 +5,7 @@ import { cart, useCart } from "@/lib/cart-store";
 import { rupiah } from "@/lib/format";
 import { Photo } from "./Gallery";
 
-type V = { id: number; color: string; color_hex: string; size: string; price: number; compare_price: number | null; available: number; image_url: string | null };
+type V = { id: number; color: string; color_hex: string; size: string; price: number; compare_price: number | null; promo: number | null; available: number; image_url: string | null };
 export function Buy({ name, kind, image, gallery, variants, children }: { name: string; kind: string; image: string | null; gallery: string[]; variants: V[]; children: React.ReactNode }) {
   const [id, setId] = useState((variants.find((v) => v.available > 0) ?? variants[0]).id);
   const [msg, setMsg] = useState("");
@@ -32,7 +32,7 @@ export function Buy({ name, kind, image, gallery, variants, children }: { name: 
       </div>
       <div>
         <h1>{name}</h1>
-        <p className="price big">{rupiah(v.price)} {v.compare_price && v.compare_price > v.price && <s>{rupiah(v.compare_price)}</s>}</p>
+        <p className="price big">{rupiah(v.price)} {v.compare_price && v.compare_price > v.price && <s>{rupiah(v.compare_price)}</s>}{v.promo && <span className="tag">Diskon {v.promo}%</span>}</p>
         <fieldset>
           <legend>Warna: <b>{v.color}</b></legend>
           <div className="swatches">{shownColors.map(({ c, hex, img }) => (

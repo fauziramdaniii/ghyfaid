@@ -7,7 +7,7 @@ import { Grid } from "./ProductCard";
 export type Search = Promise<Record<string, string | string[] | undefined>>;
 export async function readFilter(sp: Search): Promise<Filter> {
   const s = await sp, one = (k: string) => (typeof s[k] === "string" ? (s[k] as string).slice(0, 80) : undefined) || undefined;
-  return { q: one("q"), warna: one("warna"), urut: one("urut"), stok: one("stok") };
+  return { q: one("q"), warna: one("warna"), urut: one("urut"), stok: one("stok"), promo: one("promo") };
 }
 
 export async function Listing({ title, intro, filter, path }: { title: string; intro?: string; filter: Filter; path: string }) {
@@ -25,6 +25,7 @@ export async function Listing({ title, intro, filter, path }: { title: string; i
         <label>Warna<select name="warna" defaultValue={filter.warna ?? ""}><option value="">Semua warna</option>{colors.map((c) => <option key={c}>{c}</option>)}</select></label>
         <label>Urutkan<select name="urut" defaultValue={filter.urut ?? ""}><option value="">Terbaru</option><option value="termurah">Harga terendah</option><option value="termahal">Harga tertinggi</option></select></label>
         <label className="check"><input type="checkbox" name="stok" value="ada" defaultChecked={!!filter.stok} />Hanya yang ada stok</label>
+        {(filter.promo || base.some((p) => p.promo)) && <label className="check"><input type="checkbox" name="promo" value="ya" defaultChecked={!!filter.promo} />Hanya yang diskon</label>}
         <noscript><button className="btn small">Terapkan</button></noscript>
       </AutoForm>
       {items.length ? <><p className="count">{items.length} produk</p><Grid items={items} eager={2} /></> : (

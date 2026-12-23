@@ -1,16 +1,17 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { query, tx, type Query, type Row } from "./db";
 import { cartVariants, lockVariants } from "./catalog";
+import { UserError } from "./errors";
 import { getRates } from "./shipping";
+import { lockVoucher, voucherDiscount } from "./vouchers";
 import { createPayment, paymentIsMock, paymentMinutes } from "./payment";
 
 export type OrderInput = {
   items: { id: number; qty: number }[];
   name: string; phone: string; email: string; address: string; district: string; city: string; province: string; postal_code: string; note: string;
-  courier: string; expectedTotal: number;
+  courier: string; voucher?: string; expectedTotal: number;
 };
-/** Pesan yang aman ditampilkan ke pembeli atau admin. */
-export class UserError extends Error {}
+export { UserError };
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => "GH-" + Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
@@ -25,7 +26,7 @@ export async function placeOrder(input: OrderInput) {
       const v = vs.find((x) => x.id === i.id);
       if (!v) throw new UserError("Ada produk yang sudah tidak dijual. Periksa keranjang kamu.");
       if (v.available < i.qty) throw new UserError(`Stok ${v.product_name} ${v.color} tinggal ${v.available}. Ubah jumlahnya di keranjang.`);
-      return { variant_id: v.id, product_name: v.product_name, variant_label: `${v.color}, ${v.size}`, price: v.price, qty: i.qty, weight: v.weight_g * i.qty };
+      return { variant_id: v.id, product_name: v.product_name, variant_label: `${v.color}, ${v.size}`, price: v.price, base_price: v.base_price, qty: i.qty, weight: v.weight_g * i.qty };
     });
     return { lines, subtotal: lines.reduce((n, l) => n + l.price * l.qty, 0), weight: lines.reduce((n, l) => n + l.weight, 0) };
   };
@@ -37,17 +38,21 @@ export async function placeOrder(input: OrderInput) {
 
   const { order, lines } = await tx(async (q) => {
     const s = summarize(await lockVariants(q, ids));
-    const total = s.subtotal + rate.price;
-    if (total !== input.expectedTotal || s.weight !== pre.weight) throw new UserError("Harga atau ongkir baru saja berubah. Muat ulang halaman untuk melihat total terbaru.");
+    const voucher = input.voucher ? await lockVoucher(q, input.voucher, input.phone) : null;
+    const cut = voucher ? voucherDiscount(voucher, s.subtotal, rate.price) : { discount: 0, shipping_discount: 0 };
+    if ("error" in cut) throw new UserError(cut.error);
+    const total = s.subtotal - cut.discount + rate.price - cut.shipping_discount;
+    if (total !== input.expectedTotal || s.weight !== pre.weight) throw new UserError("Harga, promo, atau ongkir baru saja berubah. Muat ulang halaman untuk melihat total terbaru.");
     const [order] = await q(
       `insert into orders(code, token, status, name, phone, email, address, district, city, province, postal_code, note,
-        courier_code, courier_service, courier_label, shipping_cost, subtotal, total, weight_g, payment_provider, expires_at)
-       values ($1,$2,'menunggu_bayar',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19, now() + make_interval(mins => $20::int)) returning *`,
+        courier_code, courier_service, courier_label, shipping_cost, subtotal, total, weight_g, payment_provider, expires_at, voucher_id, voucher_code, discount, shipping_discount)
+       values ($1,$2,'menunggu_bayar',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19, now() + make_interval(mins => $20::int), $21, $22, $23, $24) returning *`,
       [newCode(), randomBytes(16).toString("hex"), input.name, input.phone, input.email, input.address, input.district, input.city, input.province,
-        input.postal_code, input.note, rate.code, rate.service, rate.label, rate.price, s.subtotal, total, s.weight, paymentIsMock() ? "simulasi" : "midtrans", paymentMinutes()]);
+        input.postal_code, input.note, rate.code, rate.service, rate.label, rate.price, s.subtotal, total, s.weight, paymentIsMock() ? "simulasi" : "midtrans", paymentMinutes(),
+        voucher?.id ?? null, voucher?.code ?? null, cut.discount, cut.shipping_discount]);
     for (const l of s.lines) {
-      await q("insert into order_items(order_id, variant_id, product_name, variant_label, price, qty) values ($1,$2,$3,$4,$5,$6)",
-        [order.id, l.variant_id, l.product_name, l.variant_label, l.price, l.qty]);
+      await q("insert into order_items(order_id, variant_id, product_name, variant_label, price, qty, base_price) values ($1,$2,$3,$4,$5,$6,$7)",
+        [order.id, l.variant_id, l.product_name, l.variant_label, l.price, l.qty, l.base_price]);
     }
     await event(q, order.id, "menunggu_bayar");
     return { order, lines: s.lines };

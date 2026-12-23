@@ -20,7 +20,7 @@ export function CartView() {
             <div className="line-body">
               <Link href={`/produk/${l.slug}`}><b>{l.name}</b></Link>
               <span>{l.color}, {l.size}</span>
-              <span className="price">{rupiah(l.price)}</span>
+              <span className="price">{rupiah(l.price)} {l.compare && l.compare > l.price && <s>{rupiah(l.compare)}</s>}</span>
               {l.qty > l.available && <span className="error">{l.available ? `Stok tinggal ${l.available}, kurangi jumlahnya.` : "Stok habis, hapus dari keranjang."}</span>}
               <div className="qty">
                 <button aria-label={`Kurangi ${l.name}`} onClick={() => cart.set(l.id, l.qty - 1)} disabled={l.qty <= 1}>−</button>
@@ -33,7 +33,7 @@ export function CartView() {
       </ul>
       <aside className="sum">
         <p className="row"><span>Subtotal</span><b>{rupiah(subtotal)}</b></p>
-        <p className="hint">Ongkir dihitung di langkah berikutnya.</p>
+        <p className="hint">Voucher dan ongkir dihitung di langkah berikutnya.</p>
         {ok ? <Link href="/checkout" className="btn wide">Lanjut ke checkout</Link> : <button className="btn wide" disabled>Lanjut ke checkout</button>}
       </aside>
     </div>

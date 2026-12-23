@@ -8,8 +8,9 @@ export const metadata = { alternates: { canonical: "/" } };
 export default async function Home() {
   const [cats, all] = await Promise.all([categories(), products()]);
   const ready = all.filter((p) => p.available > 0);
-  const featured = ready.filter((p) => p.featured).slice(0, 4);
-  const fresh = ready.filter((p) => !featured.includes(p)).slice(0, 8);
+  const deals = ready.filter((p) => p.promo).slice(0, 4);
+  const featured = ready.filter((p) => p.featured && !deals.includes(p)).slice(0, 4);
+  const fresh = ready.filter((p) => !featured.includes(p) && !deals.includes(p)).slice(0, 8);
   const heroes = ready.filter((p) => p.featured).slice(-3).map((p) => ({ p, v: p.variants.find((v) => v.available > 0)! }));
   return (
     <>
@@ -42,6 +43,7 @@ export default async function Home() {
           })}
         </div>
       </section>
+      {deals.length > 0 && <section className="wrap sec"><div className="bar"><h2>Sedang diskon</h2><Link href="/produk?promo=ya">Lihat semua</Link></div><Grid items={deals} /></section>}
       {featured.length > 0 && <section className="wrap sec"><h2>Pilihan Ghyfa</h2><Grid items={featured} /></section>}
       {fresh.length > 0 && <section className="wrap sec"><h2>Terbaru</h2><Grid items={fresh} /></section>}
     </>

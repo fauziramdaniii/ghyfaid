@@ -12,6 +12,7 @@ export function ProductCard({ p, eager }: { p: Product; eager?: boolean }) {
       <div className="card-img">
         <Art src={p.image_url ?? lead.image_url} color={lead.color_hex} kind={p.category_slug} alt={`${p.name} warna ${lead.color}`} eager={eager} />
         {!p.available && <span className="flag">Habis</span>}
+        {p.available > 0 && p.promo && <span className="flag promo">Diskon {p.promo}%</span>}
       </div>
       <h3>{p.name}</h3>
       <p className="price">{varied && <small>mulai </small>}{rupiah(p.price)} {p.compare && p.compare > p.price && <s>{rupiah(p.compare)}</s>}</p>

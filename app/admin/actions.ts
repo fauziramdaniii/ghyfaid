@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { endSession, passwordOk, requireAdmin, startSession } from "@/lib/auth";
 import { query, tx } from "@/lib/db";
-import { slugify } from "@/lib/format";
+import { fromWib, slugify } from "@/lib/format";
 import { changeStatus, UserError } from "@/lib/orders";
 
 const fails: number[] = [];
@@ -102,4 +102,52 @@ export async function saveProduct(input: unknown): Promise<{ error: string } | {
     if ((e as any)?.code === "23505") return { error: "Ada dua varian dengan warna dan ukuran yang sama." };
     throw e;
   }
+}
+
+const optInt = (max: number, msg: string) => z.string().trim().refine((s) => !s || (/^\d+$/.test(s) && Number(s) > 0 && Number(s) <= max), msg).transform((s) => (s ? Number(s) : null));
+const needInt = (max: number, msg: string) => z.string().trim().refine((s) => /^\d+$/.test(s) && Number(s) > 0 && Number(s) <= max, msg).transform(Number);
+const when = z.string().refine((s) => !s || !Number.isNaN(+(fromWib(s) ?? NaN)), "Tanggal belum benar.").transform(fromWib);
+const period = { starts_at: when, ends_at: when, active: z.literal("on").optional().transform(Boolean), id: z.string().regex(/^\d{0,9}$/).transform((s) => Number(s) || null) };
+const ordered = (v: { starts_at: Date | null; ends_at: Date | null }) => !v.ends_at || v.ends_at > (v.starts_at ?? new Date(0));
+
+const VoucherIn = z.object({
+  ...period, code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, "Kode voucher 3 sampai 20 huruf atau angka, tanpa spasi."), kind: z.enum(["persen", "nominal", "ongkir"]),
+  value: needInt(10_000_000, "Isi besar potongan."), max_discount: optInt(10_000_000, "Potongan maksimal belum benar."), min_subtotal: optInt(100_000_000, "Minimal belanja belum benar.").transform((n) => n ?? 0),
+  quota: optInt(1_000_000, "Kuota belum benar."), per_phone: optInt(1000, "Batas per pembeli belum benar."),
+}).refine(ordered, "Waktu selesai harus setelah waktu mulai.").refine((v) => v.kind !== "persen" || v.value <= 100, "Potongan persen paling besar 100.");
+export async function saveVoucher(_: unknown, form: FormData): Promise<string> {
+  await requireAdmin();
+  const p = VoucherIn.safeParse({ max_discount: "", ...Object.fromEntries(form) });
+  if (!p.success) return p.error.issues[0].message;
+  const v = p.data;
+  const f = [v.code, v.kind, v.value, v.kind === "persen" ? v.max_discount : null, v.min_subtotal, v.quota, v.per_phone, v.starts_at, v.ends_at, v.active];
+  try {
+    if (v.id) await query("update vouchers set code=$1,kind=$2,value=$3,max_discount=$4,min_subtotal=$5,quota=$6,per_phone=$7,starts_at=coalesce($8,starts_at),ends_at=$9,active=$10 where id=$11", [...f, v.id]);
+    else await query("insert into vouchers(code,kind,value,max_discount,min_subtotal,quota,per_phone,starts_at,ends_at,active) values ($1,$2,$3,$4,$5,$6,$7,coalesce($8::timestamptz,now()),$9,$10)", f);
+  } catch (e) {
+    if ((e as any)?.code === "23505") return "Kode voucher ini sudah dipakai.";
+    throw e;
+  }
+  redirect("/admin/voucher");
+}
+
+const PromoIn = z.object({
+  ...period, name: z.string().trim().min(3, "Isi nama promo.").max(80), percent: needInt(90, "Diskon harus 1 sampai 90 persen."), scope: z.enum(["semua", "pilihan"]),
+  products: z.array(z.string().regex(/^\d{1,9}$/).transform(Number)),
+}).refine(ordered, "Waktu selesai harus setelah waktu mulai.").refine((v) => v.scope === "semua" || v.products.length > 0, "Pilih minimal satu produk.");
+export async function savePromo(_: unknown, form: FormData): Promise<string> {
+  await requireAdmin();
+  const p = PromoIn.safeParse({ ...Object.fromEntries(form), products: form.getAll("products") });
+  if (!p.success) return p.error.issues[0].message;
+  const v = p.data;
+  await tx(async (q) => {
+    const f = [v.name, v.percent, v.scope === "semua", v.starts_at, v.ends_at, v.active];
+    const [r] = v.id
+      ? await q("update promos set name=$1,percent=$2,all_products=$3,starts_at=coalesce($4,starts_at),ends_at=$5,active=$6 where id=$7 returning id", [...f, v.id])
+      : await q("insert into promos(name,percent,all_products,starts_at,ends_at,active) values ($1,$2,$3,coalesce($4::timestamptz,now()),$5,$6) returning id", f);
+    if (!r) return;
+    await q("delete from promo_products where promo_id = $1", [r.id]);
+    if (v.scope === "pilihan") await q("insert into promo_products(promo_id, product_id) select $1, id from products where id = any($2::int[])", [r.id, v.products]);
+  });
+  redirect("/admin/promo");
 }

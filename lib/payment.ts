@@ -4,7 +4,7 @@ export const paymentIsMock = () => !process.env.MIDTRANS_SERVER_KEY;
 export const siteUrl = () => (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 export const paymentMinutes = () => Number(process.env.PAYMENT_MINUTES) || 180;
 
-type PayOrder = { code: string; token: string; total: number; shipping_cost: number; name: string; phone: string; email: string };
+type PayOrder = { code: string; token: string; total: number; shipping_cost: number; discount: number; shipping_discount: number; voucher_code: string | null; name: string; phone: string; email: string };
 type PayItem = { variant_id: number; product_name: string; variant_label: string; price: number; qty: number };
 
 export async function createPayment(o: PayOrder, items: PayItem[]): Promise<string> {
@@ -24,6 +24,8 @@ export async function createPayment(o: PayOrder, items: PayItem[]): Promise<stri
       item_details: [
         ...items.map((i) => ({ id: String(i.variant_id), price: i.price, quantity: i.qty, name: `${i.product_name} ${i.variant_label}`.slice(0, 50) })),
         { id: "ONGKIR", price: o.shipping_cost, quantity: 1, name: "Ongkos kirim" },
+        // Midtrans menolak transaksi kalau jumlah item tidak sama dengan totalnya, jadi potongan ditulis sebagai item minus.
+        ...(o.discount + o.shipping_discount > 0 ? [{ id: "VOUCHER", price: -(o.discount + o.shipping_discount), quantity: 1, name: `Voucher ${o.voucher_code}`.slice(0, 50) }] : []),
       ],
       customer_details: { first_name: o.name, phone: o.phone, email: o.email },
       expiry: { unit: "minutes", duration: paymentMinutes() },

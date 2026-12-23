@@ -34,7 +34,7 @@ export default async function Page({ params }: Props) {
       <div className="wrap sec">
         <nav className="crumb" aria-label="Posisi halaman"><Link href="/produk">Semua hijab</Link> / <Link href={`/kategori/${p.category_slug}`}>{p.category}</Link></nav>
         <Buy name={p.name} kind={p.category_slug} image={p.image_url} gallery={p.gallery.split("\n").filter(Boolean)}
-          variants={p.variants.map(({ id, color, color_hex, size, price, compare_price, available, image_url }) => ({ id, color, color_hex, size, price, compare_price, available, image_url }))}>
+          variants={p.variants.map(({ id, color, color_hex, size, price, compare_price, promo, available, image_url }) => ({ id, color, color_hex, size, price, compare_price, promo, available, image_url }))}>
           <h2>Tentang produk</h2>
           <p>{p.description}</p>
           <dl className="spec">{p.material && <><dt>Bahan</dt><dd>{p.material}</dd></>}</dl>
