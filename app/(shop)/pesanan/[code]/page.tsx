@@ -15,7 +15,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const at = STEPS.indexOf(o.status);
   const when = (s: string) => o.events.findLast((e) => e.status === s)?.created_at;
   return (
-    <section className="wrap sec">
+    <section className="fokus wrap page">
       <h1>{STATUS[o.status]}</h1>
       <p className="lead">Pesanan <b>{o.code}</b>. Simpan nomor ini untuk melacak pesanan.</p>
       {o.status === "menunggu_bayar" && o.payment_url && (
@@ -32,7 +32,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <h2>Rincian</h2>
           {o.items.map((i) => <div key={i.id} className="row mini"><Art src={i.image_url} color={i.color_hex} kind={i.category_slug} alt="" /><span>{i.product_name}<small>{i.variant_label} × {i.qty}</small></span><span>{rupiah(i.price * i.qty)}</span></div>)}
           <hr />
+          {o.discount > 0 && <p className="row"><span>Voucher<small>{o.voucher_code}</small></span><span>-{rupiah(o.discount)}</span></p>}
           <p className="row"><span>Ongkir<small>{o.courier_label}</small></span><span>{rupiah(o.shipping_cost)}</span></p>
+          {o.shipping_discount > 0 && <p className="row"><span>Potongan ongkir<small>{o.voucher_code}</small></span><span>-{rupiah(o.shipping_discount)}</span></p>}
           <p className="row total"><span>Total</span><b>{rupiah(o.total)}</b></p>
         </aside>
       </div>

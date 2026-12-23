@@ -29,11 +29,11 @@ const subscribe = (f: () => void) => {
 };
 export const useCart = () => useSyncExternalStore(subscribe, read, () => EMPTY);
 export const cart = {
-  add(id: number, max: number) {
+  add(id: number, max: number, n = 1) {
     const items = read(), cur = items.find((i) => i.id === id);
-    if ((cur?.qty ?? 0) >= max) return false;
+    if ((cur?.qty ?? 0) + n > max) return false;
     addedAt = Date.now();
-    write(cur ? items.map((i) => (i.id === id ? { ...i, qty: i.qty + 1 } : i)) : [...items, { id, qty: 1 }]);
+    write(cur ? items.map((i) => (i.id === id ? { ...i, qty: i.qty + n } : i)) : [...items, { id, qty: n }]);
     return true;
   },
   set: (id: number, qty: number) => write(qty < 1 ? read().filter((i) => i.id !== id) : read().map((i) => (i.id === id ? { id, qty } : i))),

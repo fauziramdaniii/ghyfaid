@@ -11,7 +11,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!o) notFound();
   if (o.status !== "menunggu_bayar") redirect(`/pesanan/${code}?t=${t}`);
   return (
-    <section className="wrap sec narrow">
+    <section className="fokus wrap page narrow">
       <h1>Simulasi pembayaran</h1>
       <p className="lead">Halaman ini menggantikan Midtrans selama uji coba. Tidak ada uang yang berpindah.</p>
       <p className="row total"><span>Pesanan {o.code}</span><b>{rupiah(o.total)}</b></p>

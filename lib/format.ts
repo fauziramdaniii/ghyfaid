@@ -25,3 +25,13 @@ export function colorFamily(hex: string): string {
   if (h < 255) return "Biru";
   return "Ungu";
 }
+
+/** Isian datetime-local di admin selalu berarti waktu WIB, di mana pun servernya berjalan. */
+export const fromWib = (s: string) => (s ? new Date(`${s.slice(0, 16)}:00+07:00`) : null);
+export const toWib = (d: Date | string | null) => (d ? new Date(+new Date(d) + 7 * 36e5).toISOString().slice(0, 16) : "");
+/** Keadaan voucher atau promo saat ini. */
+export function periodState(p: { active: boolean; starts_at: Date | string; ends_at: Date | string | null }, now = Date.now()) {
+  if (!p.active) return "Nonaktif";
+  if (+new Date(p.starts_at) > now) return "Terjadwal";
+  return p.ends_at && +new Date(p.ends_at) <= now ? "Berakhir" : "Berjalan";
+}

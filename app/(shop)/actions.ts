@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { cartVariants } from "@/lib/catalog";
+import { findVoucher, type VoucherRule } from "@/lib/vouchers";
 import { query } from "@/lib/db";
 import { normalPhone } from "@/lib/format";
 import { markPaid, placeOrder, UserError } from "@/lib/orders";
@@ -16,7 +17,7 @@ export async function priceCart(input: unknown) {
   if (!items.length) return [];
   return (await cartVariants(items.map((i) => i.id))).map((v) => ({
     id: v.id, name: v.product_name, slug: v.slug, kind: v.category_slug, color: v.color, color_hex: v.color_hex, size: v.size,
-    price: v.price, available: v.available, image_url: v.image_url, weight: v.weight_g,
+    price: v.price, compare: v.promo ? v.base_price : null, available: v.available, image_url: v.image_url, weight: v.weight_g,
   }));
 }
 export type CartLine = Awaited<ReturnType<typeof priceCart>>[number];
@@ -38,6 +39,18 @@ export async function rates(input: unknown, postal: unknown) {
   }
 }
 
+export async function checkVoucher(code: unknown): Promise<{ error: string } | { voucher: VoucherRule }> {
+  const c = z.string().trim().min(1).max(30).safeParse(code);
+  if (!c.success) return { error: "Isi kode vouchernya dulu." };
+  try {
+    const { code, kind, value, max_discount, min_subtotal } = await findVoucher(c.data);
+    return { voucher: { code, kind, value, max_discount, min_subtotal } };
+  } catch (e) {
+    if (e instanceof UserError) return { error: e.message };
+    throw e;
+  }
+}
+
 const text = (min: number, max: number, msg: string) => z.string().trim().min(min, msg).max(max, msg);
 const Order = z.object({
   items: Items.min(1, "Keranjang kosong."),
@@ -46,7 +59,7 @@ const Order = z.object({
   email: z.email("Email belum benar.").max(120),
   address: text(8, 300, "Isi alamat lengkap."),
   district: text(2, 80, "Isi kecamatan."), city: text(2, 80, "Isi kota atau kabupaten."), province: text(2, 80, "Isi provinsi."),
-  postal_code: Postal, note: z.string().trim().max(200), courier: z.string().min(3, "Pilih kurir dulu.").max(60), expectedTotal: z.number().int().positive(),
+  postal_code: Postal, note: z.string().trim().max(200), courier: z.string().min(3, "Pilih kurir dulu.").max(60), voucher: z.string().trim().max(30).optional(), expectedTotal: z.number().int().positive(),
 });
 export async function checkout(input: unknown): Promise<{ error: string } | { url: string }> {
   const p = Order.safeParse(input);

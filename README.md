@@ -1,6 +1,8 @@
 # Web toko Ghyfa ID
 
-Toko online hijab: katalog, pencarian dan filter, varian warna/ukuran, keranjang, checkout, ongkir, pembayaran, lacak pesanan, dan admin. Dibuat dengan Next.js dan Postgres. Warna dan huruf mengikuti logo Ghyfa ID (hitam putih, serif).
+Toko online hijab: katalog, pencarian dan filter, varian warna/ukuran, keranjang, checkout, ongkir, pembayaran, lacak pesanan, dan admin. Dibuat dengan Next.js dan Postgres. Tampilan toko dan admin mengikuti template [Shopco](https://github.com/mohammadoftadeh/next-ecommerce-shopco) (MIT), ditulis ulang tanpa Tailwind, Redux, dan Framer Motion supaya ringan di HP. Lisensi pihak ketiga ada di folder `LICENSES`.
+
+Gambar di `public/toko` adalah foto produk yang latarnya dihapus: `hero.webp` untuk halaman depan dan `kategori-<slug>.webp` untuk kartu kategori. Kategori tanpa gambar di sana memakai foto produk pertamanya.
 
 ## Mencoba di komputer sendiri
 
@@ -35,6 +37,14 @@ Bisa dijual = stok supplier − cadangan − barang di pesanan yang belum dipros
 - Angka stok supplier di halaman **Admin > Stok** boleh diperbarui kapan saja tanpa merusak pesanan yang berjalan.
 - Belum ada sinkron otomatis dari Tokopedia. Angkanya diisi manual.
 
+## Voucher, promo, dan laporan
+
+- **Promo** (Admin > Promo) memotong harga produk dalam persen selama waktunya. Harga normal di halaman Produk tidak berubah. Kalau satu produk kena beberapa promo, dipakai diskon terbesar. Harganya dibulatkan ke bawah ke Rp100.
+- **Voucher** (Admin > Voucher) dimasukkan pembeli saat checkout: persen, nominal, atau potongan ongkir. Satu voucher per pesanan, dan boleh dipakai untuk barang yang sedang promo. Kuota terpakai sejak pesanan dibuat, lalu kembali kalau pesanan batal atau tidak dibayar.
+- **Laporan** (Admin > Laporan) menghitung pesanan menurut tanggal bayar dalam WIB. Pesanan yang dibatalkan setelah dibayar tidak masuk penjualan. Setelah kunci Midtrans diisi, pesanan simulasi tidak ikut dihitung.
+
+Setelah memperbarui kode, jalankan `npm run setup -- --tanpa-contoh` sekali. Perintah ini menambah tabel dan kolom baru tanpa mengubah data yang ada.
+
 ## Sebelum toko dibuka
 
 1. Siapkan Postgres, isi `DATABASE_URL`, lalu jalankan `npm run setup -- --tanpa-contoh`.
@@ -55,4 +65,4 @@ TEST_DATABASE_URL=postgres://... npm test # Postgres; ISI DATABASE INI DIHAPUS
 
 ## Belum ada
 
-Voucher, laporan penjualan, unggah foto langsung dari admin (sekarang memakai alamat foto), email notifikasi, dan pelacakan posisi paket otomatis.
+Laporan laba (harga modal belum dicatat), unggah foto langsung dari admin (sekarang memakai alamat foto), email notifikasi, dan pelacakan posisi paket otomatis.

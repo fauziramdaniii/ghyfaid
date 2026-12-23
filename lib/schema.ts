@@ -40,6 +40,34 @@ create table if not exists order_items (
   price int not null, qty int not null check (qty > 0)
 );
 create index if not exists order_items_variant_idx on order_items(variant_id);
+alter table order_items add column if not exists base_price int;
+create table if not exists vouchers (
+  id serial primary key, code text unique not null,
+  kind text not null check (kind in ('persen','nominal','ongkir')),
+  value int not null check (value > 0), max_discount int check (max_discount > 0),
+  min_subtotal int not null default 0 check (min_subtotal >= 0),
+  quota int check (quota > 0), per_phone int check (per_phone > 0),
+  starts_at timestamptz not null default now(), ends_at timestamptz,
+  active boolean not null default true, created_at timestamptz not null default now(),
+  check (kind <> 'persen' or value <= 100)
+);
+alter table orders add column if not exists voucher_id int references vouchers(id);
+alter table orders add column if not exists voucher_code text;
+alter table orders add column if not exists discount int not null default 0;
+alter table orders add column if not exists shipping_discount int not null default 0;
+create index if not exists orders_voucher_idx on orders(voucher_id);
+create index if not exists orders_paid_idx on orders(paid_at);
+create table if not exists promos (
+  id serial primary key, name text not null, percent int not null check (percent between 1 and 90),
+  all_products boolean not null default false,
+  starts_at timestamptz not null default now(), ends_at timestamptz,
+  active boolean not null default true, created_at timestamptz not null default now()
+);
+create table if not exists promo_products (
+  promo_id int not null references promos(id) on delete cascade,
+  product_id int not null references products(id) on delete cascade,
+  primary key (promo_id, product_id)
+);
 create table if not exists order_events (
   id serial primary key, order_id int not null references orders(id) on delete cascade,
   status text not null, note text not null default '', created_at timestamptz not null default now()

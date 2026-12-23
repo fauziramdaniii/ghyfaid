@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { checkout, rates } from "@/app/(shop)/actions";
+import { checkout, checkVoucher, rates } from "@/app/(shop)/actions";
 import { cart } from "@/lib/cart-store";
 import { rupiah } from "@/lib/format";
 import type { Rate } from "@/lib/shipping";
+import { voucherDiscount, type VoucherRule } from "@/lib/voucher-rule";
 import { useCartLines } from "./useCartLines";
 
 const PROV = "Aceh,Bali,Banten,Bengkulu,DI Yogyakarta,DKI Jakarta,Gorontalo,Jambi,Jawa Barat,Jawa Tengah,Jawa Timur,Kalimantan Barat,Kalimantan Selatan,Kalimantan Tengah,Kalimantan Timur,Kalimantan Utara,Kepulauan Bangka Belitung,Kepulauan Riau,Lampung,Maluku,Maluku Utara,Nusa Tenggara Barat,Nusa Tenggara Timur,Papua,Papua Barat,Papua Barat Daya,Papua Pegunungan,Papua Selatan,Papua Tengah,Riau,Sulawesi Barat,Sulawesi Selatan,Sulawesi Tengah,Sulawesi Tenggara,Sulawesi Utara,Sumatera Barat,Sumatera Selatan,Sumatera Utara".split(",");
@@ -17,6 +18,10 @@ export function CheckoutForm() {
   const [rateMsg, setRateMsg] = useState("Isi kode pos untuk melihat ongkir.");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
+  const [voucher, setVoucher] = useState<VoucherRule | null>(null);
+  const [voucherMsg, setVoucherMsg] = useState("");
+  const [checking, setChecking] = useState(false);
   const leaving = useRef(false);
   const itemsKey = JSON.stringify(items);
 
@@ -35,13 +40,28 @@ export function CheckoutForm() {
   }, [postal, itemsKey]);
 
   const ship = opts?.find((r) => `${r.code}:${r.service}` === courier);
+  const cut = voucher ? voucherDiscount(voucher, subtotal, ship?.price ?? 0) : null;
+  const discount = cut && !("error" in cut) ? cut.discount : 0, shipCut = cut && !("error" in cut) ? cut.shipping_discount : 0;
+  const total = subtotal - discount + (ship?.price ?? 0) - shipCut;
+  async function applyVoucher() {
+    setChecking(true); setVoucherMsg("");
+    try {
+      const r = await checkVoucher(code);
+      if ("error" in r) setVoucherMsg(r.error);
+      else {
+        const c = voucherDiscount(r.voucher, subtotal, 0);
+        if ("error" in c) setVoucherMsg(c.error); else { setVoucher(r.voucher); setError(""); }
+      }
+    } catch { setVoucherMsg("Voucher belum bisa dicek. Periksa koneksi lalu coba lagi."); }
+    setChecking(false);
+  }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!ship) { setError("Isi kode pos dan pilih kurir dulu."); return; }
     setBusy(true); setError("");
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     try {
-      const r = await checkout({ ...f, items, courier, expectedTotal: subtotal + ship.price });
+      const r = await checkout({ ...f, items, courier, voucher: voucher?.code, expectedTotal: total });
       if ("error" in r) { setError(r.error); setBusy(false); return; }
       leaving.current = true;
       cart.clear();
@@ -77,9 +97,20 @@ export function CheckoutForm() {
         <h2>Ringkasan</h2>
         {lines.map((l) => <p key={l.id} className="row"><span>{l.name}<small>{l.color}, {l.size} × {l.qty}</small></span><span>{rupiah(l.price * l.qty)}</span></p>)}
         <hr />
+        {voucher ? (
+          <p className="row"><span>Voucher <b>{voucher.code}</b>{cut && "error" in cut && <small className="error">{cut.error}</small>}</span><button type="button" className="link" onClick={() => { setVoucher(null); setCode(""); setError(""); }}>Hapus</button></p>
+        ) : (
+          <div>
+            <label htmlFor="voucher">Kode voucher</label>
+            <div className="inline"><input id="voucher" value={code} maxLength={30} autoCapitalize="characters" autoComplete="off" onChange={(e) => { setCode(e.target.value.toUpperCase()); setVoucherMsg(""); }}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (code.trim() && !checking) applyVoucher(); } }} /><button type="button" className="btn ghost" disabled={checking || !code.trim()} onClick={applyVoucher}>{checking ? "Mengecek..." : "Pakai"}</button></div>
+            {voucherMsg && <p className="error" role="alert">{voucherMsg}</p>}
+          </div>)}
         <p className="row"><span>Subtotal</span><span>{rupiah(subtotal)}</span></p>
+        {discount > 0 && <p className="row"><span>Potongan voucher</span><span>-{rupiah(discount)}</span></p>}
         <p className="row"><span>Ongkir</span><span>{ship ? rupiah(ship.price) : "Belum dihitung"}</span></p>
-        <p className="row total"><span>Total</span><b>{rupiah(subtotal + (ship?.price ?? 0))}</b></p>
+        {shipCut > 0 && <p className="row"><span>Potongan ongkir</span><span>-{rupiah(shipCut)}</span></p>}
+        <p className="row total"><span>Total</span><b>{rupiah(total)}</b></p>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn wide" disabled={busy || !ship}>{busy ? "Membuat pesanan..." : "Bayar sekarang"}</button>
         <p className="hint">QRIS, virtual account, dan e-wallet dipilih di halaman berikutnya.</p>
