@@ -30,9 +30,9 @@ export function Buy({ name, kind, image, gallery, description, variants }: { nam
   const add = () => {
     const left = v.available - inCart;
     if (left < 1 || !cart.add(v.id, v.available, Math.min(qty, left))) { setMsg("Jumlah di keranjang sudah sama dengan stok yang ada."); return; }
-    flyToCart([...(pic.current?.querySelectorAll(".pdp-img>.art,.photo .art:not(.next),.photo .next[data-in]") ?? [])].at(-1) ?? null);
     setMsg(qty > left ? `Hanya ${left} yang ditambahkan, sesuai sisa stok.` : "Masuk keranjang.");
     setQty(1);
+    flyToCart([...(pic.current?.querySelectorAll(".pdp-img>.art,.photo .art:not(.next),.photo .next[data-in]") ?? [])].at(-1) ?? null);
   };
   return (
     <div className="pdp">

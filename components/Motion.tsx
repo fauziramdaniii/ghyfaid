@@ -50,8 +50,10 @@ export function flyToCart(from: Element | null) {
   const target = document.querySelector(".cart-link");
   if (!from || !target || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   const a = from.getBoundingClientRect(), b = target.getBoundingClientRect(), size = Math.min(a.width, 220);
-  const box = document.createElement("div"), img = from.cloneNode(true) as HTMLElement;
-  box.className = "fly"; img.className = "art"; img.removeAttribute("alt"); box.setAttribute("aria-hidden", "true"); box.append(img);
+  const box = document.createElement("div"), img = from.cloneNode(true) as Element;
+  box.className = "fly";
+  // Produk tanpa foto memakai SVG, dan className pada SVG tidak bisa diisi langsung.
+  img.setAttribute("class", "art"); img.removeAttribute("alt"); box.setAttribute("aria-hidden", "true"); box.append(img);
   // Di HP fotonya bisa sudah tergulir ke atas layar, jadi titik berangkatnya dijaga tetap terlihat.
   const x = a.left + (a.width - size) / 2, y = Math.min(Math.max(a.top + (a.height - size) / 2, 90), innerHeight - size - 90);
   Object.assign(box.style, { width: `${size}px`, height: `${size}px`, left: `${x}px`, top: `${y}px` });
