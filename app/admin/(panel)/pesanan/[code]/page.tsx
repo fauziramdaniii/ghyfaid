@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MoveOrder } from "@/components/admin/Forms";
+import { Badge } from "@/components/admin/Badge";
 import { requireAdmin } from "@/lib/auth";
 import { rupiah, STATUS, tanggal } from "@/lib/format";
 import { getOrder } from "@/lib/orders";
@@ -12,7 +13,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   return (
     <div className="gap">
       <p><Link href="/admin">Semua pesanan</Link></p>
-      <div className="bar"><h1>{o.code}</h1><b>{STATUS[o.status]}</b></div>
+      <div className="bar"><h1>{o.code}</h1><Badge>{STATUS[o.status]}</Badge></div>
       {o.needs_check && <p className="warn">Pembayaran masuk setelah pesanan ditutup. Pastikan stoknya masih ada di supplier sebelum diproses, atau batalkan dan kembalikan uangnya.</p>}
       <div className="two">
         <div className="gap">

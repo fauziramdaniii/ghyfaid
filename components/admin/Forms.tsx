@@ -56,7 +56,7 @@ export function StockForm({ rows }: { rows: Row[] }) {
             <NumberCell field="stock" id={r.id} value={r.stock} label={`Stok ${r.name} ${r.label}`} /><NumberCell field="buffer" id={r.id} value={r.buffer} label={`Cadangan ${r.name} ${r.label}`} />
             <td className="n">{r.reserved}</td><td className="n"><b>{r.available}</b></td><td>{r.supplier ? <a href={r.supplier} target="_blank" rel="noreferrer">Buka</a> : "Belum diisi"}</td></tr>))}</tbody>
       </table></div>
-      <div className="buybar" style={{ background: "#faf8fb", position: "sticky", alignItems: "center" }}><button className="btn" disabled={busy}>{busy ? "Menyimpan..." : "Simpan stok"}</button>{msg && <p role="status" className="okmsg">{msg}</p>}</div>
+      <div className="buybar"><button className="btn" disabled={busy}>{busy ? "Menyimpan..." : "Simpan stok"}</button>{msg && <p role="status" className="okmsg">{msg}</p>}</div>
     </form>
   );
 }

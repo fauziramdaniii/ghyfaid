@@ -1,6 +1,8 @@
 # Web toko Ghyfa ID
 
-Toko online hijab: katalog, pencarian dan filter, varian warna/ukuran, keranjang, checkout, ongkir, pembayaran, lacak pesanan, dan admin. Dibuat dengan Next.js dan Postgres. Warna dan huruf mengikuti logo Ghyfa ID (hitam putih, serif).
+Toko online hijab: katalog, pencarian dan filter, varian warna/ukuran, keranjang, checkout, ongkir, pembayaran, lacak pesanan, dan admin. Dibuat dengan Next.js dan Postgres. Tampilan toko dan admin mengikuti template [Shopco](https://github.com/mohammadoftadeh/next-ecommerce-shopco) (MIT), ditulis ulang tanpa Tailwind, Redux, dan Framer Motion supaya ringan di HP. Lisensi pihak ketiga ada di folder `LICENSES`.
+
+Gambar di `public/toko` adalah foto produk yang latarnya dihapus: `hero.webp` untuk halaman depan dan `kategori-<slug>.webp` untuk kartu kategori. Kategori tanpa gambar di sana memakai foto produk pertamanya.
 
 ## Mencoba di komputer sendiri
 

@@ -37,7 +37,7 @@ export function SalesChart({ days }: { days: Day[] }) {
       {weekly && <p className="hint">Digabung per 7 hari.</p>}
       <div className="chart" ref={box} onMouseLeave={() => setAt(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Grafik batang penjualan bersih">
-          {[0, 1, 2, 3, 4].map((i) => <g key={i} aria-hidden><line x1={L} x2={W} y1={y((max * i) / 4)} y2={y((max * i) / 4)} stroke="#e4e0db" /><text x={L - 8} y={y((max * i) / 4) + 4} textAnchor="end">{compact((max * i) / 4)}</text></g>)}
+          {[0, 1, 2, 3, 4].map((i) => <g key={i} aria-hidden><line x1={L} x2={W} y1={y((max * i) / 4)} y2={y((max * i) / 4)} stroke="#e6e6e6" /><text x={L - 8} y={y((max * i) / 4) + 4} textAnchor="end">{compact((max * i) / 4)}</text></g>)}
           {bars.map((b, i) => {
             const cx = L + slot * (i + 0.5), h = y(0) - y(b.net), r = Math.min(4, bw / 2, h);
             return (

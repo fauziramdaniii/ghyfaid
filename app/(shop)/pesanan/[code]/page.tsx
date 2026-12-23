@@ -15,7 +15,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const at = STEPS.indexOf(o.status);
   const when = (s: string) => o.events.findLast((e) => e.status === s)?.created_at;
   return (
-    <section className="wrap sec">
+    <section className="fokus wrap page">
       <h1>{STATUS[o.status]}</h1>
       <p className="lead">Pesanan <b>{o.code}</b>. Simpan nomor ini untuk melacak pesanan.</p>
       {o.status === "menunggu_bayar" && o.payment_url && (

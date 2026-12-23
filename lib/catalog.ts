@@ -79,3 +79,10 @@ export const cartVariants = (ids: number[], q: Query = query) => q<CartVariant>(
   `select x.*, p.name as product_name, p.slug, p.weight_g, c.slug as category_slug, coalesce(x.image_url, p.image_url) as image_url
    from (${VARIANT_SQL}) x join products p on p.id = x.product_id join categories c on c.id = p.category_id
    where x.id = any($1::int[]) and x.active and p.active`, [ids]);
+
+/** Diskon terbesar yang sedang berjalan dan benar-benar mengenai produk yang tampil di toko. */
+export async function topPromo(): Promise<number | null> {
+  const [r] = await query<{ percent: number | null }>(`select max(pr.percent)::int as percent from promos pr where ${PROMO_ON}
+    and exists (select 1 from products p where p.active and (pr.all_products or exists (select 1 from promo_products pp where pp.promo_id = pr.id and pp.product_id = p.id)))`);
+  return r?.percent ?? null;
+}
