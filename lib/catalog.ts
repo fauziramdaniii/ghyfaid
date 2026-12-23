@@ -8,7 +8,7 @@ export type Variant = {
 };
 export type Product = {
   id: number; slug: string; name: string; category: string; category_slug: string; category_id: number;
-  description: string; material: string; weight_g: number; image_url: string | null;
+  description: string; material: string; weight_g: number; image_url: string | null; gallery: string;
   active: boolean; featured: boolean; supplier_url: string | null; created_at: Date;
   variants: Variant[]; price: number; compare: number | null; available: number;
 };

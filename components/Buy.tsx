@@ -3,37 +3,46 @@ import Link from "next/link";
 import { useState } from "react";
 import { cart, useCart } from "@/lib/cart-store";
 import { rupiah } from "@/lib/format";
-import { Art } from "./Art";
+import { Photo } from "./Gallery";
 
 type V = { id: number; color: string; color_hex: string; size: string; price: number; compare_price: number | null; available: number; image_url: string | null };
-export function Buy({ name, kind, image, variants, children }: { name: string; kind: string; image: string | null; variants: V[]; children: React.ReactNode }) {
+export function Buy({ name, kind, image, gallery, variants, children }: { name: string; kind: string; image: string | null; gallery: string[]; variants: V[]; children: React.ReactNode }) {
   const [id, setId] = useState((variants.find((v) => v.available > 0) ?? variants[0]).id);
   const [msg, setMsg] = useState("");
+  const [photo, setPhoto] = useState(image);
+  const [all, setAll] = useState(false);
   const inCart = useCart().find((i) => i.id === id)?.qty ?? 0;
   const v = variants.find((x) => x.id === id)!;
-  const colors = [...new Map(variants.map((x) => [x.color, x.color_hex]))];
+  const soldColor = (c: string) => !variants.some((x) => x.color === c && x.available > 0);
+  const colors = [...new Map(variants.map((x) => [x.color, x]))].map(([c, x]) => ({ c, hex: x.color_hex, img: x.image_url })).sort((a, b) => Number(soldColor(a.c)) - Number(soldColor(b.c)));
+  const LIMIT = 12;
+  const shownColors = all || colors.length <= LIMIT + 3 ? colors : colors.filter((x, i) => i < LIMIT || x.c === v.color);
   const sizes = variants.filter((x) => x.color === v.color);
-  const pick = (x: V) => { setId(x.id); setMsg(""); };
+  const pick = (x: V) => { setId(x.id); setMsg(""); if (x.image_url) setPhoto(x.image_url); };
   const pickColor = (c: string) => {
     const o = variants.filter((x) => x.color === c);
     pick(o.find((x) => x.size === v.size && x.available > 0) ?? o.find((x) => x.available > 0) ?? o[0]);
   };
-  const soldColor = (c: string) => !variants.some((x) => x.color === c && x.available > 0);
   return (
     <div className="pdp">
-      <div className="pdp-img"><Art src={v.image_url ?? image} color={v.color_hex} kind={kind} alt={`${name} warna ${v.color}`} eager /></div>
+      <div className="pdp-img">
+        <Photo src={photo ?? v.image_url} color={v.color_hex} kind={kind} alt={photo === v.image_url ? `${name} warna ${v.color}` : name} />
+        {image && gallery.length > 0 && <div className="thumbs">{[image, ...gallery].map((g, i) => (
+          <button key={g} aria-label={`Foto ${i + 1}`} aria-current={photo === g} onClick={() => setPhoto(g)}><img src={g} alt="" width={64} height={64} loading="lazy" /></button>))}</div>}
+      </div>
       <div>
         <h1>{name}</h1>
         <p className="price big">{rupiah(v.price)} {v.compare_price && v.compare_price > v.price && <s>{rupiah(v.compare_price)}</s>}</p>
         <fieldset>
           <legend>Warna: <b>{v.color}</b></legend>
-          <div className="swatches">{colors.map(([c, hex]) => (
+          <div className="swatches">{shownColors.map(({ c, hex, img }) => (
             <label key={c} className={soldColor(c) ? "off" : ""} title={c}>
-              <input type="radio" name="warna" checked={c === v.color} onChange={() => pickColor(c)} /><i style={{ background: hex }} /><span>{c}{soldColor(c) && " (habis)"}</span>
+              <input type="radio" name="warna" checked={c === v.color} onChange={() => pickColor(c)} />{img ? <img src={img} alt="" width={32} height={32} loading="lazy" /> : <i style={{ background: hex }} />}<span>{c}{soldColor(c) && " (habis)"}</span>
             </label>))}</div>
+          {shownColors.length < colors.length && <button className="link" onClick={() => setAll(true)}>Lihat semua {colors.length} warna</button>}
         </fieldset>
         <fieldset>
-          <legend>Ukuran</legend>
+          <legend>{variants.every((x) => /ukuran|cm|^[SMLX]+$/i.test(x.size)) ? "Ukuran" : "Model"}</legend>
           <div className="chips">{sizes.map((x) => (
             <label key={x.id} className={x.available ? "" : "off"}><input type="radio" name="ukuran" checked={x.id === id} onChange={() => pick(x)} /><span>{x.size}</span></label>))}</div>
         </fieldset>

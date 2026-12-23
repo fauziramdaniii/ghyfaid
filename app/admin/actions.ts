@@ -61,7 +61,8 @@ const VariantIn = z.object({
 const ProductIn = z.object({
   id: z.number().int().positive().nullable(), name: z.string().trim().min(3, "Isi nama produk.").max(120), category_id: z.number().int().positive(),
   description: z.string().trim().max(5000), material: z.string().trim().max(120), weight_g: z.number("Isi berat.").int().min(1, "Isi berat.").max(30000),
-  image_url: url, supplier_url: z.string().trim().max(500).refine((s) => !s || s.startsWith("https://"), "Tautan supplier harus diawali https://").transform((s) => s || null),
+  image_url: url, gallery: z.string().max(5000).transform((s) => s.split("\n").map((x) => x.trim()).filter(Boolean)).refine((a) => a.every((x) => url.safeParse(x).success), "Alamat foto harus diawali https:// atau /").transform((a) => a.join("\n")),
+  supplier_url: z.string().trim().max(500).refine((s) => !s || s.startsWith("https://"), "Tautan supplier harus diawali https://").transform((s) => s || null),
   active: z.boolean(), featured: z.boolean(), variants: z.array(VariantIn).min(1, "Tambahkan minimal satu varian.").max(200),
 });
 export type ProductInput = z.input<typeof ProductIn>;
@@ -75,10 +76,10 @@ export async function saveProduct(input: unknown): Promise<{ error: string } | {
   if (new Set(keys).size !== keys.length) return { error: "Ada dua varian dengan warna dan ukuran yang sama." };
   try {
     return { id: await tx(async (q) => {
-      const fields = [p.name, p.category_id, p.description, p.material, p.weight_g, p.image_url, p.supplier_url, p.active, p.featured];
+      const fields = [p.name, p.category_id, p.description, p.material, p.weight_g, p.image_url, p.supplier_url, p.active, p.featured, p.gallery];
       let id = p.id;
       if (id) {
-        const [r] = await q("update products set name=$1,category_id=$2,description=$3,material=$4,weight_g=$5,image_url=$6,supplier_url=$7,active=$8,featured=$9 where id=$10 returning id", [...fields, id]);
+        const [r] = await q("update products set name=$1,category_id=$2,description=$3,material=$4,weight_g=$5,image_url=$6,supplier_url=$7,active=$8,featured=$9,gallery=$10 where id=$11 returning id", [...fields, id]);
         if (!r) throw new UserError("Produk tidak ditemukan.");
       } else {
         // Alamat halaman dibuat sekali dan tidak ikut berubah saat nama diganti, supaya tautan lama tetap hidup.
@@ -86,7 +87,7 @@ export async function saveProduct(input: unknown): Promise<{ error: string } | {
         const used = new Set((await q<{ slug: string }>("select slug from products where slug = $1 or slug like $1 || '-%'", [base])).map((r) => r.slug));
         let slug = base;
         for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
-        const [r] = await q("insert into products(name,category_id,description,material,weight_g,image_url,supplier_url,active,featured,slug) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id", [...fields, slug]);
+        const [r] = await q("insert into products(name,category_id,description,material,weight_g,image_url,supplier_url,active,featured,gallery,slug) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id", [...fields, slug]);
         id = r.id as number;
       }
       for (const v of p.variants) {

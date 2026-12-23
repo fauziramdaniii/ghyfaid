@@ -12,7 +12,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       {paymentIsMock() && <p className="demo">Mode uji coba. Pesanan tidak dikirim.</p>}
       <header className="top">
         <div className="wrap top-row">
-          <Link href="/" className="logo">Ghyfa<span> ID</span></Link>
+          <Link href="/" className="logo"><img src="/logo-ghyfaid.webp" alt="Ghyfa ID" width={652} height={114} /></Link>
           <form action="/produk" className="search" role="search">
             <input name="q" type="search" placeholder="Cari hijab atau warna" aria-label="Cari produk" />
           </form>
@@ -26,10 +26,11 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <main id="isi">{children}</main>
       <footer className="foot">
         <div className="wrap foot-row">
-          <p className="logo">Ghyfa<span> ID</span></p>
+          <div><img className="mono" src="/monogram.webp" alt="Ghyfa ID" width={380} height={370} /><p className="hint">Elegance in every thread</p></div>
           <nav aria-label="Bantuan">
             <Link href="/lacak">Lacak pesanan</Link>
             <Link href="/produk">Semua produk</Link>
+            <a href="https://shopee.co.id/ghyfaid">Toko Shopee</a>
             {wa && <a href={`https://wa.me/${wa}`}>Chat WhatsApp</a>}
           </nav>
         </div>

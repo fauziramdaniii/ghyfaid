@@ -1,6 +1,6 @@
 # Web toko Ghyfa ID
 
-Toko online hijab: katalog, pencarian dan filter, varian warna/ukuran, keranjang, checkout, ongkir, pembayaran, lacak pesanan, dan admin. Dibuat dengan Next.js dan Postgres.
+Toko online hijab: katalog, pencarian dan filter, varian warna/ukuran, keranjang, checkout, ongkir, pembayaran, lacak pesanan, dan admin. Dibuat dengan Next.js dan Postgres. Warna dan huruf mengikuti logo Ghyfa ID (hitam putih, serif).
 
 ## Mencoba di komputer sendiri
 
@@ -16,6 +16,15 @@ npm run build && npm start
 Toko ada di http://localhost:3000 dan admin di http://localhost:3000/admin. Tanpa `DATABASE_URL`, data disimpan di folder `.data`; jangan jalankan `npm run setup` saat server menyala dalam mode ini.
 
 `npm run setup -- --tanpa-contoh` hanya membuat tabel dan kategori. Untuk mengulang dari kosong di komputer sendiri, hapus folder `.data`.
+
+## Memasukkan produk dari file
+
+```bash
+npm run setup -- --tanpa-contoh
+npm run import -- produk.json
+```
+
+File JSON-nya sengaja tidak ada di repositori karena berisi angka stok. Foto produknya ada di `public/produk`. Menjalankan ulang akan menimpa harga dan stok sesuai isi file.
 
 ## Cara stok dihitung
 

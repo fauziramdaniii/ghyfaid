@@ -22,7 +22,7 @@ export default async function Home() {
           </div>
           {heroes.length > 0 && (
             <div className="hero-art" aria-hidden>
-              {heroes.map(({ p, v }) => <Art key={p.id} src={v.image_url ?? p.image_url} color={v.color_hex} kind={p.category_slug} alt="" eager />)}
+              {heroes.map(({ p, v }) => <Art key={p.id} src={p.image_url ?? v.image_url} color={v.color_hex} kind={p.category_slug} alt="" eager />)}
             </div>
           )}
         </div>
@@ -35,7 +35,7 @@ export default async function Home() {
             const v = items[0]?.variants[0];
             return (
               <Link key={c.id} href={`/kategori/${c.slug}`} className="cat">
-                <Art color={v?.color_hex ?? "#8B5E7D"} src={items[0]?.image_url} kind={c.slug} alt="" />
+                <span className="box"><Art color={v?.color_hex ?? "#8f7a66"} src={items[0]?.image_url} kind={c.slug} alt="" /></span>
                 <span>{c.name}</span>
               </Link>
             );

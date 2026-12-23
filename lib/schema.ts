@@ -11,6 +11,7 @@ create table if not exists products (
   active boolean not null default true, featured boolean not null default false,
   supplier_url text, created_at timestamptz not null default now()
 );
+alter table products add column if not exists gallery text not null default '';
 create table if not exists variants (
   id serial primary key, product_id int not null references products(id) on delete cascade,
   color text not null, color_hex text not null, size text not null,

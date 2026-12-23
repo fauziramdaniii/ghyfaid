@@ -33,11 +33,11 @@ export default async function Page({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <div className="wrap sec">
         <nav className="crumb" aria-label="Posisi halaman"><Link href="/produk">Semua hijab</Link> / <Link href={`/kategori/${p.category_slug}`}>{p.category}</Link></nav>
-        <Buy name={p.name} kind={p.category_slug} image={p.image_url}
+        <Buy name={p.name} kind={p.category_slug} image={p.image_url} gallery={p.gallery.split("\n").filter(Boolean)}
           variants={p.variants.map(({ id, color, color_hex, size, price, compare_price, available, image_url }) => ({ id, color, color_hex, size, price, compare_price, available, image_url }))}>
           <h2>Tentang produk</h2>
           <p>{p.description}</p>
-          <dl className="spec">{p.material && <><dt>Bahan</dt><dd>{p.material}</dd></>}<dt>Berat</dt><dd>{p.weight_g} gram</dd></dl>
+          <dl className="spec">{p.material && <><dt>Bahan</dt><dd>{p.material}</dd></>}</dl>
         </Buy>
       </div>
       {related.length > 0 && <section className="wrap sec"><h2>Mungkin kamu suka</h2><Grid items={related} /></section>}

@@ -10,7 +10,7 @@ const num = (s: string) => Math.max(0, Math.trunc(Number(s) || 0));
 
 export function ProductForm({ initial, categories }: { initial: Form | null; categories: { id: number; name: string }[] }) {
   const router = useRouter();
-  const [f, setF] = useState<Form>(initial ?? { id: null, name: "", category_id: categories[0].id, description: "", material: "", weight_g: 150, image_url: "", supplier_url: "", active: true, featured: false, variants: [blank()] });
+  const [f, setF] = useState<Form>(initial ?? { id: null, name: "", category_id: categories[0].id, description: "", material: "", weight_g: 150, image_url: "", gallery: "", supplier_url: "", active: true, featured: false, variants: [blank()] });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (x: Partial<Form>) => { setF({ ...f, ...x }); setMsg(null); };
@@ -34,6 +34,7 @@ export function ProductForm({ initial, categories }: { initial: Form | null; cat
         <label>Bahan<input value={f.material} onChange={(e) => set({ material: e.target.value })} /></label>
         <label>Berat per barang (gram)<input type="number" min={1} required value={f.weight_g || ""} onChange={(e) => set({ weight_g: num(e.target.value) })} /></label>
         <label>Alamat foto utama (boleh kosong)<input value={f.image_url ?? ""} onChange={(e) => set({ image_url: e.target.value })} placeholder="https://..." /></label>
+        <label className="full">Foto lain (satu alamat per baris)<textarea rows={3} value={f.gallery} onChange={(e) => set({ gallery: e.target.value })} /></label>
         <label>Tautan produk supplier<input value={f.supplier_url ?? ""} onChange={(e) => set({ supplier_url: e.target.value })} placeholder="https://www.tokopedia.com/..." /></label>
         <label className="check"><input type="checkbox" checked={f.active} onChange={(e) => set({ active: e.target.checked })} />Tampil di toko</label>
         <label className="check"><input type="checkbox" checked={f.featured} onChange={(e) => set({ featured: e.target.checked })} />Masuk Pilihan Ghyfa</label>

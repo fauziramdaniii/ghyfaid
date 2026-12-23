@@ -7,7 +7,7 @@ function mix(hex: string, to: number, amt: number) {
 
 /** Foto produk. Selama foto asli belum ada, tampil gambar kain sesuai warna varian. */
 export function Art({ src, color, kind, alt, eager }: { src?: string | null; color: string; kind: string; alt: string; eager?: boolean }) {
-  if (src) return <img className="art" src={src} alt={alt} width={600} height={750} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} />;
+  if (src) return <img className="art" src={src} alt={alt} width={800} height={800} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} />;
   const dark = mix(color, 0, 0.28), deep = mix(color, 0, 0.45), light = mix(color, 255, 0.24), bg = mix(color, 255, 0.82), bg2 = mix(color, 255, 0.66);
   return (
     <svg className="art" viewBox="0 0 400 500" role="img" aria-label={alt} preserveAspectRatio="xMidYMid slice">

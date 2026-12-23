@@ -3,6 +3,9 @@ import { useSyncExternalStore } from "react";
 export type CartItem = { id: number; qty: number };
 const KEY = "ghyfa-keranjang", EMPTY: CartItem[] = [];
 let raw: string | null = null, cached: CartItem[] = EMPTY;
+let addedAt = 0;
+/** Benar sesaat setelah barang ditambahkan, untuk gerakan kecil di ikon keranjang. */
+export const justAdded = () => Date.now() - addedAt < 800;
 const subs = new Set<() => void>();
 
 function read(): CartItem[] {
@@ -29,6 +32,7 @@ export const cart = {
   add(id: number, max: number) {
     const items = read(), cur = items.find((i) => i.id === id);
     if ((cur?.qty ?? 0) >= max) return false;
+    addedAt = Date.now();
     write(cur ? items.map((i) => (i.id === id ? { ...i, qty: i.qty + 1 } : i)) : [...items, { id, qty: 1 }]);
     return true;
   },
