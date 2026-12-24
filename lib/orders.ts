@@ -9,7 +9,7 @@ import { createPayment, paymentIsMock, paymentMinutes } from "./payment";
 export type OrderInput = {
   items: { id: number; qty: number }[];
   name: string; phone: string; email: string; address: string; district: string; city: string; province: string; postal_code: string; note: string;
-  courier: string; voucher?: string; expectedTotal: number;
+  courier: string; voucher?: string; expectedTotal: number; customerId?: number | null;
 };
 export { UserError };
 
@@ -45,11 +45,11 @@ export async function placeOrder(input: OrderInput) {
     if (total !== input.expectedTotal || s.weight !== pre.weight) throw new UserError("Harga, promo, atau ongkir baru saja berubah. Muat ulang halaman untuk melihat total terbaru.");
     const [order] = await q(
       `insert into orders(code, token, status, name, phone, email, address, district, city, province, postal_code, note,
-        courier_code, courier_service, courier_label, shipping_cost, subtotal, total, weight_g, payment_provider, expires_at, voucher_id, voucher_code, discount, shipping_discount)
-       values ($1,$2,'menunggu_bayar',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19, now() + make_interval(mins => $20::int), $21, $22, $23, $24) returning *`,
+        courier_code, courier_service, courier_label, shipping_cost, subtotal, total, weight_g, payment_provider, expires_at, voucher_id, voucher_code, discount, shipping_discount, customer_id)
+       values ($1,$2,'menunggu_bayar',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19, now() + make_interval(mins => $20::int), $21, $22, $23, $24, $25) returning *`,
       [newCode(), randomBytes(16).toString("hex"), input.name, input.phone, input.email, input.address, input.district, input.city, input.province,
         input.postal_code, input.note, rate.code, rate.service, rate.label, rate.price, s.subtotal, total, s.weight, paymentIsMock() ? "simulasi" : "midtrans", paymentMinutes(),
-        voucher?.id ?? null, voucher?.code ?? null, cut.discount, cut.shipping_discount]);
+        voucher?.id ?? null, voucher?.code ?? null, cut.discount, cut.shipping_discount, input.customerId ?? null]);
     for (const l of s.lines) {
       await q("insert into order_items(order_id, variant_id, product_name, variant_label, price, qty, base_price) values ($1,$2,$3,$4,$5,$6,$7)",
         [order.id, l.variant_id, l.product_name, l.variant_label, l.price, l.qty, l.base_price]);

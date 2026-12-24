@@ -3,9 +3,11 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { endSession, passwordOk, requireAdmin, startSession } from "@/lib/auth";
+import { createReset } from "@/lib/customers";
 import { query, tx } from "@/lib/db";
 import { fromWib, slugify } from "@/lib/format";
 import { changeStatus, UserError } from "@/lib/orders";
+import { siteUrl } from "@/lib/payment";
 
 const fails: number[] = [];
 export async function login(_: unknown, form: FormData) {
@@ -33,6 +35,13 @@ export async function moveOrder(_: unknown, form: FormData): Promise<string> {
   }
   refresh();
   return "";
+}
+
+/** Tautan sekali pakai, karena toko belum mengirim email. Admin mengirimnya sendiri ke pelanggan. */
+export async function resetLink(_: unknown, form: FormData): Promise<string> {
+  await requireAdmin();
+  const token = await createReset(Number(form.get("id")));
+  return token ? `${siteUrl()}/ganti-password/${token}` : "";
 }
 
 export async function saveStock(_: unknown, form: FormData): Promise<string> {

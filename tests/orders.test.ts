@@ -15,7 +15,7 @@ async function main() {
   const { cartVariants } = await import("../lib/catalog");
   const { validSignature } = await import("../lib/payment");
   const d = await db();
-  await d.exec("drop table if exists order_events, order_items, orders, vouchers, promo_products, promos, variants, products, categories cascade;" + SCHEMA);
+  await d.exec("drop table if exists customer_sessions, customers, order_events, order_items, orders, vouchers, promo_products, promos, variants, products, categories cascade;" + SCHEMA);
   await query("insert into categories(slug,name) values ('a','A')");
   await query("insert into products(slug,name,category_id,weight_g) values ('p','P',1,200)");
   await query("insert into variants(product_id,color,color_hex,size,price,stock,buffer) values (1,'Hitam','#000000','S',50000,6,1)");
@@ -117,6 +117,35 @@ async function main() {
   process.env.MIDTRANS_SERVER_KEY = "x";
   assert.equal((await totals(r)).orders, 0, "simulasi tidak dihitung setelah pembayaran asli aktif");
   delete process.env.MIDTRANS_SERVER_KEY;
+
+  // Akun pembeli
+  const c = await import("../lib/customers");
+  const me = await c.register({ name: "Sari", email: "Sari@Example.com", phone: "62812", password: "rahasia-1" });
+  await assert.rejects(c.register({ name: "X", email: "sari@example.com", phone: "62813", password: "rahasia-2" }), UserError, "email sama beda huruf besar ditolak");
+  assert.equal(await c.authenticate("sari@example.com", "salah"), null);
+  assert.equal(await c.authenticate("tidakada@example.com", "rahasia-1"), null);
+  assert.equal(await c.authenticate(" SARI@example.com", "rahasia-1"), me);
+  const [saved] = await query("select password_hash from customers where id = $1", [me]);
+  assert.ok(!saved.password_hash.includes("rahasia-1"));
+  const s1 = await c.openSession(me), s2 = await c.openSession(me);
+  assert.equal((await c.sessionCustomer(s1))!.email, "sari@example.com");
+  assert.ok(!("password_hash" in (await c.sessionCustomer(s1))!), "hash password tidak ikut terkirim ke browser");
+  assert.equal(await c.sessionCustomer("palsu"), null);
+  await c.closeSession(s1);
+  assert.equal(await c.sessionCustomer(s1), null);
+  await query("update vouchers set active = false"); await query("update promos set active = false"); await query("update variants set stock = 50 where id = 1");
+  const mine = await make(1, { customerId: me });
+  await make(1, { email: "sari@example.com", phone: "62812" });
+  assert.deepEqual((await c.customerOrders(me)).map((o) => o.code), [mine.code], "pesanan tamu dengan email sama tidak ikut terlihat");
+  const old = (await c.createReset(me))!, token = (await c.createReset(me))!;
+  assert.equal(await c.useReset(old, "baru-sekali"), null, "tautan lama mati setelah dibuat yang baru");
+  assert.equal(await c.useReset(token, "baru-sekali"), me);
+  assert.equal(await c.useReset(token, "baru-lagi-1"), null, "tautan hanya sekali pakai");
+  assert.equal(await c.sessionCustomer(s2), null, "ganti password mengeluarkan semua perangkat");
+  assert.equal(await c.authenticate("sari@example.com", "baru-sekali"), me);
+  const stale = (await c.createReset(me))!;
+  await query("update customers set reset_expires = now() - interval '1 minute' where id = $1", [me]);
+  assert.equal(await c.useReset(stale, "terlambat-1"), null);
 
   await d.close();
   console.log("Semua uji lolos");

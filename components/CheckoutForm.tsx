@@ -3,16 +3,17 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { checkout, checkVoucher, rates } from "@/app/(shop)/actions";
 import { cart } from "@/lib/cart-store";
+import type { Customer } from "@/lib/customers";
 import { rupiah } from "@/lib/format";
+import { PROVINCES } from "@/lib/provinces";
 import type { Rate } from "@/lib/shipping";
 import { voucherDiscount, type VoucherRule } from "@/lib/voucher-rule";
 import { useCartLines } from "./useCartLines";
 
-const PROV = "Aceh,Bali,Banten,Bengkulu,DI Yogyakarta,DKI Jakarta,Gorontalo,Jambi,Jawa Barat,Jawa Tengah,Jawa Timur,Kalimantan Barat,Kalimantan Selatan,Kalimantan Tengah,Kalimantan Timur,Kalimantan Utara,Kepulauan Bangka Belitung,Kepulauan Riau,Lampung,Maluku,Maluku Utara,Nusa Tenggara Barat,Nusa Tenggara Timur,Papua,Papua Barat,Papua Barat Daya,Papua Pegunungan,Papua Selatan,Papua Tengah,Riau,Sulawesi Barat,Sulawesi Selatan,Sulawesi Tengah,Sulawesi Tenggara,Sulawesi Utara,Sumatera Barat,Sumatera Selatan,Sumatera Utara".split(",");
 
-export function CheckoutForm() {
+export function CheckoutForm({ me }: { me: Customer | null }) {
   const { items, lines, subtotal, ok, failed } = useCartLines();
-  const [postal, setPostal] = useState("");
+  const [postal, setPostal] = useState(me?.postal_code ?? "");
   const [opts, setOpts] = useState<Rate[] | null>(null);
   const [courier, setCourier] = useState("");
   const [rateMsg, setRateMsg] = useState("Isi kode pos untuk melihat ongkir.");
@@ -75,17 +76,19 @@ export function CheckoutForm() {
   return (
     <form className="two" onSubmit={submit}>
       <div className="fields">
+        {!me && <p className="callout full">Sudah punya akun? Alamatmu terisi sendiri. <Link href="/masuk?ke=checkout" className="btn ghost small">Masuk</Link></p>}
         <h2>Penerima</h2>
-        <label>Nama lengkap<input name="name" required minLength={2} maxLength={80} autoComplete="name" /></label>
-        <label>Nomor HP<input name="phone" required type="tel" inputMode="tel" autoComplete="tel" placeholder="0812..." /></label>
-        <label>Email<input name="email" required type="email" autoComplete="email" /></label>
+        <label>Nama lengkap<input name="name" required minLength={2} maxLength={80} autoComplete="name" defaultValue={me?.name} /></label>
+        <label>Nomor HP<input name="phone" required type="tel" inputMode="tel" autoComplete="tel" placeholder="0812..." defaultValue={me?.phone} /></label>
+        <label>Email<input name="email" required type="email" autoComplete="email" defaultValue={me?.email} /></label>
         <h2>Alamat pengiriman</h2>
-        <label className="full">Alamat lengkap<textarea name="address" required minLength={8} maxLength={300} rows={3} autoComplete="street-address" placeholder="Jalan, nomor rumah, RT/RW, kelurahan" /></label>
-        <label>Provinsi<select name="province" required defaultValue=""><option value="" disabled>Pilih provinsi</option>{PROV.map((p) => <option key={p}>{p}</option>)}</select></label>
-        <label>Kota atau kabupaten<input name="city" required autoComplete="address-level2" /></label>
-        <label>Kecamatan<input name="district" required /></label>
+        <label className="full">Alamat lengkap<textarea name="address" required minLength={8} maxLength={300} rows={3} autoComplete="street-address" placeholder="Jalan, nomor rumah, RT/RW, kelurahan" defaultValue={me?.address} /></label>
+        <label>Provinsi<select name="province" required defaultValue={me?.province ?? ""}><option value="" disabled>Pilih provinsi</option>{PROVINCES.map((p) => <option key={p}>{p}</option>)}</select></label>
+        <label>Kota atau kabupaten<input name="city" required autoComplete="address-level2" defaultValue={me?.city} /></label>
+        <label>Kecamatan<input name="district" required defaultValue={me?.district} /></label>
         <label>Kode pos<input name="postal_code" required inputMode="numeric" pattern="\d{5}" maxLength={5} autoComplete="postal-code" value={postal} onChange={(e) => setPostal(e.target.value.replace(/\D/g, ""))} /></label>
         <label className="full">Catatan (boleh kosong)<input name="note" maxLength={200} /></label>
+        {me && <label className="check full"><input type="checkbox" name="simpan" defaultChecked />Simpan alamat ini di akun</label>}
         <h2>Kurir</h2>
         <div className="full" aria-live="polite">
           {rateMsg && <p className="hint">{rateMsg}</p>}

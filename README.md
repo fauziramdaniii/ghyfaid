@@ -45,6 +45,13 @@ Bisa dijual = stok supplier − cadangan − barang di pesanan yang belum dipros
 
 Setelah memperbarui kode, jalankan `npm run setup -- --tanpa-contoh` sekali. Perintah ini menambah tabel dan kolom baru tanpa mengubah data yang ada.
 
+## Akun pembeli
+
+- Pembeli bisa daftar dan masuk dengan email dan password. Halaman **Akun saya** berisi riwayat pesanan dan alamat yang terisi sendiri saat checkout.
+- `WAJIB_LOGIN=true` mewajibkan akun sebelum checkout. Dengan `false`, pembeli boleh memesan tanpa akun. Katalog dan keranjang selalu terbuka. Jalankan ulang server setelah mengubahnya.
+- Riwayat hanya memuat pesanan yang dibuat saat sudah masuk. Pesanan tanpa akun tetap dibuka lewat Lacak pesanan.
+- Toko belum mengirim email, jadi alamat email tidak diverifikasi. Untuk pelanggan yang lupa password, buat tautannya di **Admin > Pelanggan** lalu kirim lewat WhatsApp. Isi `WHATSAPP` supaya pembeli bisa menghubungi toko dari halaman Lupa password.
+
 ## Sebelum toko dibuka
 
 1. Siapkan Postgres, isi `DATABASE_URL`, lalu jalankan `npm run setup -- --tanpa-contoh`.

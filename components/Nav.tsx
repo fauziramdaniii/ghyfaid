@@ -40,6 +40,7 @@ export function Nav({ cats }: { cats: { slug: string; name: string }[] }) {
         </nav>
         <Search id="cari" />
         <button className="icon-btn only-m push" aria-label="Cari" aria-expanded={find} onClick={() => setFind(!find)}><Icon name="search" /></button>
+        <Link href="/akun" className="icon-btn" aria-label="Akun saya"><Icon name="user" /></Link>
         <CartLink />
       </div>
       {find && <div className="wrap find"><Search id="cari-hp" /></div>}

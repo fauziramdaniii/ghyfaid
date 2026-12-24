@@ -20,8 +20,8 @@ input,select,textarea,button{font:inherit;color:inherit}
 .promo-bar{background:#000;color:#fff;font-size:.86rem;text-align:center;padding:9px 16px}.promo-bar a{font-weight:600}
 /* Navigasi */
 .top{position:sticky;top:0;background:#fff;z-index:20;border-bottom:1px solid var(--line)}
-.top-row{display:flex;align-items:center;gap:6px;min-height:64px}
-.logo{margin-left:4px}.logo img{width:126px;height:auto}
+.top-row{display:flex;align-items:center;gap:2px;min-height:64px}
+.logo{margin-left:4px}.logo img{width:min(126px,calc(100vw - 222px));height:auto}
 .icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;padding:0;border-radius:50%;cursor:pointer;font-size:1.2rem}.icon-btn:hover{background:var(--soft)}
 .push{margin-left:auto}
 .search{position:relative;flex:1;min-width:0}.search .ico{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--mute);pointer-events:none}
@@ -122,7 +122,9 @@ hr{border:0;border-top:1px solid var(--line);margin:0;width:100%}
 .steps li::before{content:"";position:absolute;left:3px;top:6px;width:14px;height:14px;border-radius:50%;border:2px solid #b5b5b5;background:#fff;z-index:1}.steps li:not(:last-child)::after{content:"";position:absolute;left:9px;top:14px;bottom:-6px;width:2px;background:var(--line)}
 .steps .done{color:#000}.steps .done::before{background:#000;border-color:#000}.steps [aria-current] b{font-weight:700}
 address{font-style:normal;margin-top:10px}.two h2:not(.sum h2,.panel h2,.fields h2){font-size:1.25rem}
-.lead+.two,.callout+.two{margin-top:24px}
+.lead+.two,.callout+.two,.page>.bar+.two{margin-top:24px}
+.order-list{display:grid;gap:12px;margin-top:14px}.order-list a{display:grid;gap:6px;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;text-decoration:none}.order-list a:hover{border-color:#000}
+.swap{color:var(--mute)}.swap a{color:#000;font-weight:600}
 /* Kaki halaman. Ajakan mencari disembunyikan di alur bayar supaya pembeli tidak teralihkan. */
 .shop:has(.fokus) .ask{display:none}.shop:has(.fokus) .foot{background:var(--soft)}
 .foot{background:linear-gradient(#fff 90px,var(--soft) 90px);margin-top:8px;padding-bottom:24px}
