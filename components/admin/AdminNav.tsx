@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-const MENU = [["/admin", "Pesanan"], ["/admin/produk", "Produk"], ["/admin/stok", "Stok"], ["/admin/voucher", "Voucher"], ["/admin/promo", "Promo"], ["/admin/laporan", "Laporan"]];
+const MENU = [["/admin", "Pesanan"], ["/admin/produk", "Produk"], ["/admin/stok", "Stok"], ["/admin/pelanggan", "Pelanggan"], ["/admin/voucher", "Voucher"], ["/admin/promo", "Promo"], ["/admin/laporan", "Laporan"]];
 export function AdminNav() {
   const path = usePathname(), ref = useRef<HTMLElement>(null);
   // Di HP menunya bisa digeser, jadi menu yang aktif dibawa ke tengah.

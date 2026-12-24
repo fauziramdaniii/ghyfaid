@@ -68,6 +68,17 @@ create table if not exists promo_products (
   product_id int not null references products(id) on delete cascade,
   primary key (promo_id, product_id)
 );
+create table if not exists customers (
+  id serial primary key, email text unique not null, password_hash text not null, name text not null, phone text not null,
+  address text not null default '', district text not null default '', city text not null default '', province text not null default '', postal_code text not null default '',
+  reset_hash text, reset_expires timestamptz, created_at timestamptz not null default now()
+);
+create table if not exists customer_sessions (
+  token_hash text primary key, customer_id int not null references customers(id) on delete cascade, expires_at timestamptz not null
+);
+create index if not exists customer_sessions_customer_idx on customer_sessions(customer_id);
+alter table orders add column if not exists customer_id int references customers(id) on delete set null;
+create index if not exists orders_customer_idx on orders(customer_id, created_at desc);
 create table if not exists order_events (
   id serial primary key, order_id int not null references orders(id) on delete cascade,
   status text not null, note text not null default '', created_at timestamptz not null default now()

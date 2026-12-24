@@ -22,7 +22,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         <div className="wrap foot-row">
           <div className="foot-brand"><img src="/logo-ghyfaid.webp" alt="Ghyfa ID" width={652} height={114} loading="lazy" /><p>Elegance in every thread</p></div>
           <nav aria-label="Belanja"><h3>Belanja</h3><Link href="/produk">Semua hijab</Link>{cats.map((c) => <Link key={c.id} href={`/kategori/${c.slug}`}>{c.name}</Link>)}</nav>
-          <nav aria-label="Bantuan"><h3>Bantuan</h3><Link href="/lacak">Lacak pesanan</Link><Link href="/keranjang">Keranjang</Link>{wa && <a href={`https://wa.me/${wa}`}>Chat WhatsApp</a>}</nav>
+          <nav aria-label="Bantuan"><h3>Bantuan</h3><Link href="/akun">Akun saya</Link><Link href="/lacak">Lacak pesanan</Link><Link href="/keranjang">Keranjang</Link>{wa && <a href={`https://wa.me/${wa}`}>Chat WhatsApp</a>}</nav>
           <nav aria-label="Toko lain"><h3>Toko lain</h3><a href="https://shopee.co.id/ghyfaid">Shopee</a></nav>
         </div>
         <div className="wrap foot-end"><span>Ghyfa ID</span><span>QRIS, virtual account, dan e-wallet</span></div>

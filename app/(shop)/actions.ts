@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { cartVariants } from "@/lib/catalog";
 import { findVoucher, type VoucherRule } from "@/lib/vouchers";
+import { currentCustomer, loginRequired } from "@/lib/customer-session";
+import { saveAddress } from "@/lib/customers";
 import { query } from "@/lib/db";
 import { normalPhone } from "@/lib/format";
 import { markPaid, placeOrder, UserError } from "@/lib/orders";
@@ -59,13 +61,18 @@ const Order = z.object({
   email: z.email("Email belum benar.").max(120),
   address: text(8, 300, "Isi alamat lengkap."),
   district: text(2, 80, "Isi kecamatan."), city: text(2, 80, "Isi kota atau kabupaten."), province: text(2, 80, "Isi provinsi."),
-  postal_code: Postal, note: z.string().trim().max(200), courier: z.string().min(3, "Pilih kurir dulu.").max(60), voucher: z.string().trim().max(30).optional(), expectedTotal: z.number().int().positive(),
+  postal_code: Postal, note: z.string().trim().max(200), courier: z.string().min(3, "Pilih kurir dulu.").max(60), voucher: z.string().trim().max(30).optional(), simpan: z.literal("on").optional(), expectedTotal: z.number().int().positive(),
 });
 export async function checkout(input: unknown): Promise<{ error: string } | { url: string }> {
   const p = Order.safeParse(input);
   if (!p.success) return { error: p.error.issues[0].message };
   try {
-    return { url: (await placeOrder(p.data)).url };
+    const me = await currentCustomer();
+    if (!me && loginRequired()) return { error: "Kamu perlu masuk dulu. Muat ulang halaman ini untuk masuk, isi keranjangmu tetap tersimpan." };
+    const { url } = await placeOrder({ ...p.data, customerId: me?.id });
+    // Pesanan sudah jadi, jadi gagal menyimpan alamat tidak boleh menggagalkannya.
+    if (me && p.data.simpan) await saveAddress(me.id, p.data).catch((e) => console.error("Alamat tidak tersimpan", e));
+    return { url };
   } catch (e) {
     if (e instanceof UserError) return { error: e.message };
     console.error("Checkout gagal", e);
